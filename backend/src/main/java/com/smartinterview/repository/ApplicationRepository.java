@@ -9,8 +9,17 @@ import java.util.Optional;
 
 @Repository
 public interface ApplicationRepository extends JpaRepository<Application, Integer> {
+
     List<Application> findByCandidateId(Integer candidateId);
+
     List<Application> findByJobId(Integer jobId);
+
     List<Application> findByStatus(Application.ApplicationStatus status);
-    Optional<Application> findByCandidateIdAndJobId(Integer candidateId, Integer jobId);
+
+    Optional<Application> findByCandidateIdAndJobId(
+            Integer candidateId,
+            Integer jobId
+    );
+
+    void deleteByCandidateId(Integer candidateId);
 }

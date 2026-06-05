@@ -13,6 +13,7 @@ com\smartinterview\entity\Job$JobStatus.class
 com\smartinterview\entity\Interview.class
 com\smartinterview\security\JwtAuthenticationFilter.class
 com\smartinterview\dto\LoginRequest.class
+com\smartinterview\config\AdminInitializer.class
 com\smartinterview\service\UserService.class
 com\smartinterview\entity\User$Role.class
 com\smartinterview\controller\ContactMessageController.class

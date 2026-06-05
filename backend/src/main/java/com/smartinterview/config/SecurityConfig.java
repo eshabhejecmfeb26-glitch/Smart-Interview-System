@@ -45,7 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/contact/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/contact/**").hasRole("ADMIN")
 
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        .requestMatchers("/api/users/**").hasAnyRole("ADMIN", "HR")
 
                         .requestMatchers(HttpMethod.GET, "/api/jobs/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/jobs/**").hasAnyRole("HR", "ADMIN")
@@ -53,7 +53,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/jobs/**").hasAnyRole("HR", "ADMIN")
 
                         .requestMatchers(HttpMethod.POST, "/api/applications/**").hasRole("CANDIDATE")
-                        .requestMatchers(HttpMethod.GET, "/api/applications/**").hasAnyRole("HR", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/applications/**").hasAnyRole("CANDIDATE","HR", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/applications/**").hasAnyRole("HR", "ADMIN")
 
                         .requestMatchers(HttpMethod.GET, "/api/interviews/**").hasAnyRole("HR", "ADMIN", "INTERVIEWER")
@@ -75,7 +75,11 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                Arrays.asList("http://localhost:3000", "http://localhost:5173")
+                Arrays.asList(
+                        "http://localhost:3000",
+                        "http://localhost:3001",
+                        "http://localhost:5173"
+                )
         );
 
         configuration.setAllowedMethods(

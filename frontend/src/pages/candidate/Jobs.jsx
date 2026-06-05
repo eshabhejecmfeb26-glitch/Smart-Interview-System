@@ -7,6 +7,9 @@ import Loading from '../../components/Loading';
 
 const CandidateJobs = () => {
   const { user } = useAuth();
+
+  console.log("USER DATA =", user);
+
   const [jobs, setJobs] = useState([]);
   const [appliedJobs, setAppliedJobs] = useState([]);
   const [error, setError] = useState('');
@@ -15,9 +18,11 @@ const CandidateJobs = () => {
   const [applying, setApplying] = useState(null);
 
   useEffect(() => {
-    loadJobs();
-    loadApplications();
-  }, []);
+    if (user) {
+      loadJobs();
+      loadApplications();
+    }
+  }, [user]);
 
   const loadJobs = async () => {
     try {
@@ -26,6 +31,7 @@ const CandidateJobs = () => {
         setJobs(response.data);
       }
     } catch (error) {
+      console.error(error);
       setError('Failed to load jobs');
     } finally {
       setLoading(false);
@@ -34,7 +40,12 @@ const CandidateJobs = () => {
 
   const loadApplications = async () => {
     try {
-      const response = await applicationService.getApplicationsByCandidateId(user.userId);
+      console.log("Loading applications for:", user?.userId);
+
+      const response = await applicationService.getApplicationsByCandidateId(
+        user.userId
+      );
+
       if (response.success) {
         setAppliedJobs(response.data.map((a) => a.jobId));
       }
@@ -44,35 +55,61 @@ const CandidateJobs = () => {
   };
 
   const handleApply = async (jobId) => {
-    setError('');
-    setSuccess('');
-    setApplying(jobId);
+  console.log("USER =", user);
+  console.log("USER ID =", user?.userId);
+  console.log("JOB ID =", jobId);
 
-    try {
-      const response = await applicationService.createApplication(user.userId, jobId);
-      if (response.success) {
-        setSuccess('Application submitted successfully!');
-        setAppliedJobs([...appliedJobs, jobId]);
-      } else {
-        setError(response.message || 'Failed to submit application');
-      }
-    } catch (error) {
-      setError('An error occurred while submitting application');
-    } finally {
-      setApplying(null);
+  setError('');
+  setSuccess('');
+  setApplying(jobId);
+
+  try {
+    const response = await applicationService.createApplication(
+      user.userId,
+      jobId
+    );
+
+    console.log("Apply Response =", response);
+
+    if (response.success) {
+      setSuccess('Application submitted successfully!');
+      setAppliedJobs([...appliedJobs, jobId]);
+    } else {
+      setError(response.message || 'Failed to submit application');
     }
-  };
+  } catch (error) {
+    console.error("Apply Error =", error);
+
+    console.log(
+      "Server Response JSON =",
+      JSON.stringify(error.response?.data, null, 2)
+    );
+
+    console.log("Status Code =", error.response?.status);
+
+    setError(
+      error.response?.data?.message ||
+      JSON.stringify(error.response?.data) ||
+      'An error occurred while submitting application'
+    );
+  } finally {
+    setApplying(null);
+  }
+};
 
   if (loading) return <Loading />;
 
   return (
     <Container className="py-4">
       <h2 className="mb-4">Available Jobs</h2>
+
       {error && <Alert variant="danger">{error}</Alert>}
       {success && <Alert variant="success">{success}</Alert>}
 
       {jobs.length === 0 ? (
-        <Alert variant="info">No active jobs available at the moment.</Alert>
+        <Alert variant="info">
+          No active jobs available at the moment.
+        </Alert>
       ) : (
         <Row>
           {jobs.map((job) => (
@@ -80,16 +117,24 @@ const CandidateJobs = () => {
               <Card className="job-card h-100">
                 <Card.Body>
                   <Card.Title>{job.title}</Card.Title>
+
                   <Card.Text>
                     <strong>Location:</strong> {job.location}
                   </Card.Text>
+
                   <Card.Text>
                     <strong>Salary:</strong> {job.salary}
                   </Card.Text>
+
                   <Card.Text>
-                    <strong>Experience Required:</strong> {job.experienceRequired}
+                    <strong>Experience Required:</strong>{' '}
+                    {job.experienceRequired}
                   </Card.Text>
-                  <Card.Text className="text-muted">{job.description}</Card.Text>
+
+                  <Card.Text className="text-muted">
+                    {job.description}
+                  </Card.Text>
+
                   {appliedJobs.includes(job.jobId) ? (
                     <Button variant="success" disabled>
                       Applied
@@ -100,7 +145,9 @@ const CandidateJobs = () => {
                       onClick={() => handleApply(job.jobId)}
                       disabled={applying === job.jobId}
                     >
-                      {applying === job.jobId ? 'Applying...' : 'Apply Now'}
+                      {applying === job.jobId
+                        ? 'Applying...'
+                        : 'Apply Now'}
                     </Button>
                   )}
                 </Card.Body>

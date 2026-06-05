@@ -1,5 +1,8 @@
 package com.smartinterview.service;
 
+import com.smartinterview.repository.ApplicationRepository;
+import com.smartinterview.repository.InterviewRepository;
+import org.springframework.transaction.annotation.Transactional;
 import com.smartinterview.dto.CandidateProfileDTO;
 import com.smartinterview.entity.CandidateProfile;
 import com.smartinterview.entity.User;
@@ -19,9 +22,10 @@ import java.nio.file.StandardCopyOption;
 @RequiredArgsConstructor
 public class CandidateProfileService {
 
-    private final CandidateProfileRepository profileRepository;
-    private final UserRepository userRepository;
-
+	private final CandidateProfileRepository profileRepository;
+	private final UserRepository userRepository;
+	private final ApplicationRepository applicationRepository;
+	private final InterviewRepository interviewRepository;
     private static final String UPLOAD_DIR = "uploads/resumes/";
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -115,10 +119,16 @@ public class CandidateProfileService {
         }
     }
 
+    @Transactional
     public void deleteProfile(Integer candidateId) {
+
         if (!profileRepository.existsById(candidateId)) {
             throw new RuntimeException("Profile not found");
         }
+
+        interviewRepository.deleteByCandidateId(candidateId);
+
+        applicationRepository.deleteByCandidateId(candidateId);
 
         profileRepository.deleteById(candidateId);
     }
