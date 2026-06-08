@@ -8,8 +8,8 @@ const Register = () => {
     fullName: '',
     email: '',
     password: '',
-    phone: '',
-    role: 'CANDIDATE',
+    phone: ''
+    
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -90,15 +90,7 @@ const Register = () => {
               pattern="[0-9]{10}"
             />
           </Form.Group>
-          <Form.Group className="mb-3">
-            <Form.Label>Role</Form.Label>
-            <Form.Select name="role" value={formData.role} onChange={handleChange} required>
-              <option value="CANDIDATE">Candidate</option>
-              <option value="HR">HR</option>
-              <option value="INTERVIEWER">Interviewer</option>
-              <option value="ADMIN">Admin</option>
-            </Form.Select>
-          </Form.Group>
+          
           <Button variant="primary" type="submit" className="w-100" disabled={loading}>
             {loading ? 'Registering...' : 'Register'}
           </Button>

@@ -1,0 +1,29 @@
+{
+  "properties": [
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "JWT secret key"
+    },
+    {
+      "name": "jwt.expiration",
+      "type": "java.lang.Long",
+      "description": "JWT expiration time"
+    },
+    {
+      "name": "cors.allowed-origins[0]",
+      "type": "java.lang.String",
+      "description": "CORS allowed origin 0"
+    },
+    {
+      "name": "cors.allowed-origins[1]",
+      "type": "java.lang.String",
+      "description": "CORS allowed origin 1"
+    },
+    {
+      "name": "cors.allowed-origins[2]",
+      "type": "java.lang.String",
+      "description": "CORS allowed origin 2"
+    }
+  ]
+}

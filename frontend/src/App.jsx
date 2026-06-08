@@ -46,7 +46,8 @@ const AppContent = () => {
   return (
     <div className="app">
       {isAuthenticated && <Navbar />}
-      <Routes>
+      <main className='main-content'>
+   <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/dashboard" />} />
@@ -222,6 +223,8 @@ const AppContent = () => {
         {/* 404 */}
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
+      </main>
+   
       <Footer />
     </div>
   );

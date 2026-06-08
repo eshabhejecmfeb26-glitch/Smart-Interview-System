@@ -1,11 +1,13 @@
 package com.smartinterview.service;
 
+import com.smartinterview.dto.RegisterRequest;
 import com.smartinterview.dto.UserDTO;
 import com.smartinterview.entity.User;
 import com.smartinterview.repository.CandidateProfileRepository;
 import com.smartinterview.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,6 +19,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final CandidateProfileRepository candidateProfileRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public List<UserDTO> getAllUsers() {
         return userRepository.findAll()
@@ -32,12 +35,37 @@ public class UserService {
         return convertToDTO(user);
     }
 
+    public UserDTO createUser(RegisterRequest request) {
+
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email already registered");
+        }
+
+        User user = new User();
+
+        user.setFullName(request.getFullName());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPhone(request.getPhone());
+
+        if (request.getRole() == User.Role.HR || request.getRole() == User.Role.INTERVIEWER) {
+            user.setRole(request.getRole());
+        } else {
+            throw new RuntimeException("Admin can create only HR or Interviewer");
+        }
+
+        User savedUser = userRepository.save(user);
+
+        return convertToDTO(savedUser);
+    }
+
     public UserDTO updateUser(Integer id, UserDTO userDTO) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         user.setFullName(userDTO.getFullName());
         user.setPhone(userDTO.getPhone());
+        user.setRole(userDTO.getRole());
 
         User updatedUser = userRepository.save(user);
 

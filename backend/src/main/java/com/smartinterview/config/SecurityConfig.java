@@ -30,7 +30,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -40,26 +40,41 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
 
+                        // Swagger URLs
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // Authentication APIs
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // Contact APIs
                         .requestMatchers(HttpMethod.POST, "/api/contact/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/contact/**").hasRole("ADMIN")
 
+                        // User APIs
                         .requestMatchers("/api/users/**").hasAnyRole("ADMIN", "HR")
 
+                        // Job APIs
                         .requestMatchers(HttpMethod.GET, "/api/jobs/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/jobs/**").hasAnyRole("HR", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/jobs/**").hasAnyRole("HR", "ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/jobs/**").hasAnyRole("HR", "ADMIN")
 
+                        // Application APIs
                         .requestMatchers(HttpMethod.POST, "/api/applications/**").hasRole("CANDIDATE")
-                        .requestMatchers(HttpMethod.GET, "/api/applications/**").hasAnyRole("CANDIDATE","HR", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/applications/**").hasAnyRole("CANDIDATE", "HR", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/applications/**").hasAnyRole("HR", "ADMIN")
 
-                        .requestMatchers(HttpMethod.GET, "/api/interviews/**").hasAnyRole("HR", "ADMIN", "INTERVIEWER")
+                        // Interview APIs
+                        .requestMatchers(HttpMethod.GET, "/api/interviews/**").hasAnyRole("CANDIDATE", "HR", "ADMIN", "INTERVIEWER")
                         .requestMatchers(HttpMethod.POST, "/api/interviews/**").hasAnyRole("HR", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/interviews/**").hasAnyRole("HR", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/interviews/**").hasAnyRole("INTERVIEWER", "HR", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/interviews/**").hasRole("ADMIN")
 
+                        // Candidate Profile APIs
                         .requestMatchers("/api/profile/**").hasRole("CANDIDATE")
 
                         .anyRequest().authenticated()
@@ -70,7 +85,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+     CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
@@ -98,14 +113,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(
+     AuthenticationManager authenticationManager(
             AuthenticationConfiguration config) throws Exception {
 
         return config.getAuthenticationManager();
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
+     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 }

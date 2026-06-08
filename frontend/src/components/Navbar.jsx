@@ -35,7 +35,6 @@ const Navbar = () => {
           { path: '/admin/users', label: 'Users' },
           { path: '/admin/roles', label: 'Roles' },
           { path: '/admin/reports', label: 'Reports' },
-          { path: '/admin/settings', label: 'Settings' },
         ];
       case 'HR':
         return [

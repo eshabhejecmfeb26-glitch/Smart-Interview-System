@@ -7,6 +7,7 @@ const HRJobs = () => {
   const [jobs, setJobs] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingJob, setEditingJob] = useState(null);
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -15,6 +16,7 @@ const HRJobs = () => {
     experienceRequired: '',
     status: 'ACTIVE',
   });
+
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(true);
@@ -27,6 +29,7 @@ const HRJobs = () => {
   const loadJobs = async () => {
     try {
       const response = await jobService.getAllJobs();
+
       if (response.success) {
         setJobs(response.data);
       }
@@ -38,15 +41,18 @@ const HRJobs = () => {
   };
 
   const handleShowModal = (job = null) => {
+    setError('');
+    setSuccess('');
+
     if (job) {
       setEditingJob(job);
       setFormData({
-        title: job.title,
-        description: job.description,
-        salary: job.salary,
-        location: job.location,
-        experienceRequired: job.experienceRequired,
-        status: job.status,
+        title: job.title || '',
+        description: job.description || '',
+        salary: job.salary || '',
+        location: job.location || '',
+        experienceRequired: job.experienceRequired || '',
+        status: job.status || 'ACTIVE',
       });
     } else {
       setEditingJob(null);
@@ -59,6 +65,7 @@ const HRJobs = () => {
         status: 'ACTIVE',
       });
     }
+
     setShowModal(true);
   };
 
@@ -66,21 +73,25 @@ const HRJobs = () => {
     setShowModal(false);
     setEditingJob(null);
     setError('');
-    setSuccess('');
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError('');
     setSuccess('');
     setSubmitting(true);
 
     try {
       let response;
+
       if (editingJob) {
         response = await jobService.updateJob(editingJob.jobId, formData);
       } else {
@@ -89,33 +100,34 @@ const HRJobs = () => {
 
       if (response.success) {
         setSuccess(editingJob ? 'Job updated successfully!' : 'Job created successfully!');
-        loadJobs();
+        await loadJobs();
         handleCloseModal();
       } else {
         setError(response.message || 'Operation failed');
       }
     } catch (error) {
-      setError('An error occurred');
+      setError(error.response?.data?.message || 'An error occurred');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (jobId) => {
-    if (!window.confirm('Are you sure you want to delete this job?')) return;
+  if (!window.confirm('Are you sure you want to delete this job?')) return;
 
-    try {
-      const response = await jobService.deleteJob(jobId);
-      if (response.success) {
-        setSuccess('Job deleted successfully!');
-        loadJobs();
-      } else {
-        setError(response.message || 'Failed to delete job');
-      }
-    } catch (error) {
-      setError('An error occurred while deleting job');
+  try {
+    const response = await jobService.deleteJob(jobId);
+
+    if (response.success) {
+      setSuccess('Job deleted successfully!');
+      loadJobs();
+    } else {
+      setError(response.message || 'Failed to delete job');
     }
-  };
+  } catch (error) {
+    setError(error.response?.data?.message || 'An error occurred while deleting job');
+  }
+};
 
   if (loading) return <Loading />;
 
@@ -123,6 +135,7 @@ const HRJobs = () => {
     <Container className="py-4">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2>Manage Jobs</h2>
+
         <Button variant="primary" onClick={() => handleShowModal()}>
           Create Job
         </Button>
@@ -137,23 +150,45 @@ const HRJobs = () => {
             <Card className="h-100">
               <Card.Body>
                 <Card.Title>{job.title}</Card.Title>
+
                 <Card.Text>
                   <strong>Location:</strong> {job.location}
                 </Card.Text>
+
                 <Card.Text>
-                  <strong>Salary:</strong> {job.salary}
+                  <strong>Salary:</strong> {job.salary || 'N/A'}
                 </Card.Text>
+
                 <Card.Text>
-                  <strong>Experience:</strong> {job.experienceRequired}
+                  <strong>Experience:</strong> {job.experienceRequired || 'N/A'}
                 </Card.Text>
-                <Card.Text className="text-muted">{job.description}</Card.Text>
+
+                <Card.Text>
+                  <strong>Status:</strong> {job.status}
+                </Card.Text>
+
+                <Card.Text className="text-muted">
+                  {job.description}
+                </Card.Text>
+
                 <div className="d-flex gap-2 mt-3">
-                  <Button variant="primary" size="sm" onClick={() => handleShowModal(job)}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleShowModal(job)}
+                  >
                     Edit
                   </Button>
-                  <Button variant="danger" size="sm" onClick={() => handleDelete(job.jobId)}>
-                    Delete
-                  </Button>
+
+                  {job.status !== 'INACTIVE' && (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => handleDelete(job.jobId)}
+                    >
+                       Delete
+                    </Button>
+                  )}
                 </div>
               </Card.Body>
             </Card>
@@ -163,8 +198,11 @@ const HRJobs = () => {
 
       <Modal show={showModal} onHide={handleCloseModal}>
         <Modal.Header closeButton>
-          <Modal.Title>{editingJob ? 'Edit Job' : 'Create Job'}</Modal.Title>
+          <Modal.Title>
+            {editingJob ? 'Edit Job' : 'Create Job'}
+          </Modal.Title>
         </Modal.Header>
+
         <Modal.Body>
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3">
@@ -177,6 +215,7 @@ const HRJobs = () => {
                 required
               />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Description</Form.Label>
               <Form.Control
@@ -188,10 +227,17 @@ const HRJobs = () => {
                 required
               />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Salary</Form.Label>
-              <Form.Control type="text" name="salary" value={formData.salary} onChange={handleChange} />
+              <Form.Control
+                type="text"
+                name="salary"
+                value={formData.salary}
+                onChange={handleChange}
+              />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Location</Form.Label>
               <Form.Control
@@ -202,6 +248,7 @@ const HRJobs = () => {
                 required
               />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Experience Required</Form.Label>
               <Form.Control
@@ -211,16 +258,31 @@ const HRJobs = () => {
                 onChange={handleChange}
               />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Status</Form.Label>
-              <Form.Select name="status" value={formData.status} onChange={handleChange}>
+              <Form.Select
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+              >
                 <option value="ACTIVE">Active</option>
                 <option value="INACTIVE">Inactive</option>
                 <option value="CLOSED">Closed</option>
               </Form.Select>
             </Form.Group>
-            <Button variant="primary" type="submit" className="w-100" disabled={submitting}>
-              {submitting ? 'Saving...' : editingJob ? 'Update Job' : 'Create Job'}
+
+            <Button
+              variant="primary"
+              type="submit"
+              className="w-100"
+              disabled={submitting}
+            >
+              {submitting
+                ? 'Saving...'
+                : editingJob
+                  ? 'Update Job'
+                  : 'Create Job'}
             </Button>
           </Form>
         </Modal.Body>

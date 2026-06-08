@@ -1,6 +1,7 @@
 package com.smartinterview.controller;
 
 import com.smartinterview.dto.ApiResponse;
+import com.smartinterview.dto.RegisterRequest;
 import com.smartinterview.dto.UserDTO;
 import com.smartinterview.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,13 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(users));
     }
 
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<UserDTO>> createUser(@RequestBody RegisterRequest request) {
+        UserDTO user = userService.createUser(request);
+        return ResponseEntity.ok(ApiResponse.success("User created successfully", user));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.userId")
     public ResponseEntity<ApiResponse<UserDTO>> getUserById(@PathVariable Integer id) {
@@ -34,7 +42,10 @@ public class UserController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.userId")
-    public ResponseEntity<ApiResponse<UserDTO>> updateUser(@PathVariable Integer id, @RequestBody UserDTO userDTO) {
+    public ResponseEntity<ApiResponse<UserDTO>> updateUser(
+            @PathVariable Integer id,
+            @RequestBody UserDTO userDTO
+    ) {
         UserDTO updatedUser = userService.updateUser(id, userDTO);
         return ResponseEntity.ok(ApiResponse.success("User updated successfully", updatedUser));
     }

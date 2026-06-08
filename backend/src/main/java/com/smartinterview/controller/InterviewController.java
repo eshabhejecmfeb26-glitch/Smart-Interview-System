@@ -34,7 +34,7 @@ public class InterviewController {
     }
 
     @GetMapping("/application/{applicationId}")
-    @PreAuthorize("hasRole('HR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CANDIDATE') or hasRole('HR') or hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<InterviewDTO>>> getInterviewsByApplicationId(@PathVariable Integer applicationId) {
         List<InterviewDTO> interviews = interviewService.getInterviewsByApplicationId(applicationId);
         return ResponseEntity.ok(ApiResponse.success(interviews));
@@ -48,7 +48,7 @@ public class InterviewController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('INTERVIEWER') or hasRole('HR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('INTERVIEWER') or hasRole('HR') or hasRole('ADMIN') or hasRole('CANDIDATE')")
     public ResponseEntity<ApiResponse<InterviewDTO>> getInterviewById(@PathVariable Integer id) {
         InterviewDTO interview = interviewService.getInterviewById(id);
         return ResponseEntity.ok(ApiResponse.success(interview));
@@ -62,16 +62,12 @@ public class InterviewController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('HR') or hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<InterviewDTO>> updateInterview(@PathVariable Integer id, @RequestBody InterviewDTO interviewDTO) {
+    @PreAuthorize("hasRole('INTERVIEWER') or hasRole('HR') or hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<InterviewDTO>> updateInterview(
+            @PathVariable Integer id,
+            @RequestBody InterviewDTO interviewDTO
+    ) {
         InterviewDTO interview = interviewService.updateInterview(id, interviewDTO);
         return ResponseEntity.ok(ApiResponse.success("Interview updated successfully", interview));
-    }
-
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Void>> deleteInterview(@PathVariable Integer id) {
-        interviewService.deleteInterview(id);
-        return ResponseEntity.ok(ApiResponse.success("Interview deleted successfully", null));
     }
 }

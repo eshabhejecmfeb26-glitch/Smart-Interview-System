@@ -36,18 +36,11 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
 
-        User.Role role = request.getRole();
-
-        if (role == null) {
-            role = User.Role.CANDIDATE;
-        }
-
-        user.setRole(role);
+        user.setRole(User.Role.CANDIDATE);
 
         User savedUser = userRepository.save(user);
 
         UserDTO userDTO = new UserDTO();
-
         userDTO.setUserId(savedUser.getUserId());
         userDTO.setFullName(savedUser.getFullName());
         userDTO.setEmail(savedUser.getEmail());
@@ -72,17 +65,12 @@ public class AuthService {
         String token = jwtUtil.generateToken(user.getEmail());
 
         UserDTO userDTO = new UserDTO();
-
         userDTO.setUserId(user.getUserId());
         userDTO.setFullName(user.getFullName());
         userDTO.setEmail(user.getEmail());
         userDTO.setPhone(user.getPhone());
         userDTO.setRole(user.getRole());
 
-        return new LoginResponse(
-                token,
-                user.getRole().name(),
-                userDTO
-        );
+        return new LoginResponse(token, user.getRole().name(), userDTO);
     }
 }

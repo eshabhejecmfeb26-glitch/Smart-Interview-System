@@ -27,7 +27,7 @@ public class AdminInitializer implements CommandLineRunner {
             admin.setRole(User.Role.ADMIN);
             userRepository.save(admin);
 
-            System.out.println("Admin user created.");
+            System.out.println("Default Admin Created Successfully");
         }
     }
 }

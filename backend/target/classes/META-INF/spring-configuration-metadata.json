@@ -1,0 +1,35 @@
+{
+  "groups": [
+    {
+      "name": "cors",
+      "type": "com.smartinterview.config.CorsProperties",
+      "sourceType": "com.smartinterview.config.CorsProperties"
+    },
+    {
+      "name": "jwt",
+      "type": "com.smartinterview.config.JwtProperties",
+      "sourceType": "com.smartinterview.config.JwtProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "cors.allowed-origins",
+      "type": "java.util.List<java.lang.String>",
+      "sourceType": "com.smartinterview.config.CorsProperties"
+    },
+    {
+      "name": "jwt.expiration",
+      "type": "java.lang.Long",
+      "sourceType": "com.smartinterview.config.JwtProperties"
+    },
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "sourceType": "com.smartinterview.config.JwtProperties"
+    }
+  ],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}

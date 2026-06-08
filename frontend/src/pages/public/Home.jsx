@@ -75,63 +75,7 @@ const Home = () => {
         </Row>
       </Container>
 
-      {/* User Roles Section */}
-      <Container className="mb-5">
-        <h2 className="text-center mb-5">User Roles</h2>
-        <Row>
-          <Col md={3} className="mb-4">
-            <Card className="h-100">
-              <Card.Header className="bg-primary text-white">Admin</Card.Header>
-              <Card.Body>
-                <ul>
-                  <li>Manage Users</li>
-                  <li>Manage Roles</li>
-                  <li>View Reports</li>
-                  <li>System Settings</li>
-                </ul>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col md={3} className="mb-4">
-            <Card className="h-100">
-              <Card.Header className="bg-success text-white">HR</Card.Header>
-              <Card.Body>
-                <ul>
-                  <li>Create Jobs</li>
-                  <li>View Applications</li>
-                  <li>Shortlist Candidates</li>
-                  <li>Schedule Interviews</li>
-                </ul>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col md={3} className="mb-4">
-            <Card className="h-100">
-              <Card.Header className="bg-info text-white">Interviewer</Card.Header>
-              <Card.Body>
-                <ul>
-                  <li>View Assigned Interviews</li>
-                  <li>View Candidate Profiles</li>
-                  <li>View Interview Schedules</li>
-                </ul>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col md={3} className="mb-4">
-            <Card className="h-100">
-              <Card.Header className="bg-warning text-dark">Candidate</Card.Header>
-              <Card.Body>
-                <ul>
-                  <li>Create Profile</li>
-                  <li>Upload Resume</li>
-                  <li>Apply for Jobs</li>
-                  <li>View Application Status</li>
-                </ul>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
+      
 
       {/* CTA Section */}
       <div className="bg-light py-5">

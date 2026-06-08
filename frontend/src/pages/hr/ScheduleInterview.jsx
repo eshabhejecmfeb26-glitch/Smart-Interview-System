@@ -5,10 +5,11 @@ import { interviewService } from '../../services/interviewService';
 import { userService } from '../../services/userService';
 import Loading from '../../components/Loading';
 
-const HRScheduleInterview = () => {
+const ScheduleInterview = () => {
   const [applications, setApplications] = useState([]);
   const [interviewers, setInterviewers] = useState([]);
   const [interviews, setInterviews] = useState([]);
+
   const [formData, setFormData] = useState({
     applicationId: '',
     interviewerId: '',
@@ -16,6 +17,7 @@ const HRScheduleInterview = () => {
     interviewTime: '',
     meetingLink: '',
   });
+
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(true);
@@ -34,11 +36,16 @@ const HRScheduleInterview = () => {
       ]);
 
       if (appsRes.success) {
-        setApplications(appsRes.data.filter((a) => a.status === 'SHORTLISTED'));
+        // Showing all applications, not only SHORTLISTED
+        setApplications(appsRes.data);
       }
+
       if (usersRes.success) {
-        setInterviewers(usersRes.data.filter((u) => u.role === 'INTERVIEWER'));
+        setInterviewers(
+          usersRes.data.filter((u) => u.role === 'INTERVIEWER')
+        );
       }
+
       if (interviewsRes.success) {
         setInterviews(interviewsRes.data);
       }
@@ -50,7 +57,10 @@ const HRScheduleInterview = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -61,8 +71,10 @@ const HRScheduleInterview = () => {
 
     try {
       const response = await interviewService.createInterview(formData);
+
       if (response.success) {
         setSuccess('Interview scheduled successfully!');
+
         setFormData({
           applicationId: '',
           interviewerId: '',
@@ -70,24 +82,24 @@ const HRScheduleInterview = () => {
           interviewTime: '',
           meetingLink: '',
         });
+
         loadData();
       } else {
         setError(response.message || 'Failed to schedule interview');
       }
     } catch (error) {
-      setError('An error occurred while scheduling interview');
+      setError(error.response?.data?.message || 'An error occurred while scheduling interview');
     } finally {
       setSubmitting(false);
     }
   };
 
   const getStatusBadge = (status) => {
-    const variantMap = {
-      SCHEDULED: 'warning',
-      COMPLETED: 'success',
-      CANCELLED: 'danger',
-    };
-    return <span className={`status-badge status-${status.toLowerCase()}`}>{status}</span>;
+    return (
+      <span className={`status-badge status-${status?.toLowerCase()}`}>
+        {status}
+      </span>
+    );
   };
 
   if (loading) return <Loading />;
@@ -95,28 +107,45 @@ const HRScheduleInterview = () => {
   return (
     <Container className="py-4">
       <h2 className="mb-4">Schedule Interview</h2>
+
       {error && <Alert variant="danger">{error}</Alert>}
       {success && <Alert variant="success">{success}</Alert>}
 
       <Card className="mb-4">
         <Card.Body>
           <h4>Schedule New Interview</h4>
+
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3">
               <Form.Label>Application</Form.Label>
-              <Form.Select name="applicationId" value={formData.applicationId} onChange={handleChange} required>
+
+              <Form.Select
+                name="applicationId"
+                value={formData.applicationId}
+                onChange={handleChange}
+                required
+              >
                 <option value="">Select Application</option>
+
                 {applications.map((app) => (
                   <option key={app.applicationId} value={app.applicationId}>
-                    {app.candidateName} - {app.jobTitle}
+                    {app.candidateName || 'Candidate'} - {app.jobTitle || 'Job'} 
                   </option>
                 ))}
               </Form.Select>
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Interviewer</Form.Label>
-              <Form.Select name="interviewerId" value={formData.interviewerId} onChange={handleChange} required>
+
+              <Form.Select
+                name="interviewerId"
+                value={formData.interviewerId}
+                onChange={handleChange}
+                required
+              >
                 <option value="">Select Interviewer</option>
+
                 {interviewers.map((interviewer) => (
                   <option key={interviewer.userId} value={interviewer.userId}>
                     {interviewer.fullName}
@@ -124,8 +153,10 @@ const HRScheduleInterview = () => {
                 ))}
               </Form.Select>
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Date</Form.Label>
+
               <Form.Control
                 type="date"
                 name="interviewDate"
@@ -134,8 +165,10 @@ const HRScheduleInterview = () => {
                 required
               />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Time</Form.Label>
+
               <Form.Control
                 type="time"
                 name="interviewTime"
@@ -144,8 +177,10 @@ const HRScheduleInterview = () => {
                 required
               />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Meeting Link</Form.Label>
+
               <Form.Control
                 type="text"
                 name="meetingLink"
@@ -154,6 +189,7 @@ const HRScheduleInterview = () => {
                 placeholder="https://meet.google.com/..."
               />
             </Form.Group>
+
             <Button variant="primary" type="submit" disabled={submitting}>
               {submitting ? 'Scheduling...' : 'Schedule Interview'}
             </Button>
@@ -164,6 +200,7 @@ const HRScheduleInterview = () => {
       <Card>
         <Card.Body>
           <h4>Scheduled Interviews</h4>
+
           {interviews.length === 0 ? (
             <Alert variant="info">No interviews scheduled yet.</Alert>
           ) : (
@@ -178,6 +215,7 @@ const HRScheduleInterview = () => {
                   <th>Status</th>
                 </tr>
               </thead>
+
               <tbody>
                 {interviews.map((interview) => (
                   <tr key={interview.interviewId}>
@@ -198,4 +236,4 @@ const HRScheduleInterview = () => {
   );
 };
 
-export default HRScheduleInterview;
+export default ScheduleInterview;

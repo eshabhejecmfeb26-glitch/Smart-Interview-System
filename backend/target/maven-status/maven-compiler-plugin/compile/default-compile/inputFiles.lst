@@ -1,5 +1,8 @@
 C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\config\AdminInitializer.java
+C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\config\CorsProperties.java
+C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\config\JwtProperties.java
 C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\config\SecurityConfig.java
+C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\config\SwaggerConfig.java
 C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\controller\ApplicationController.java
 C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\controller\AuthController.java
 C:\Users\bheje\CascadeProjects\smart-interview-management\backend\src\main\java\com\smartinterview\controller\CandidateProfileController.java

@@ -7,11 +7,15 @@ const AdminUsers = () => {
   const [users, setUsers] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+
   const [formData, setFormData] = useState({
     fullName: '',
+    email: '',
+    password: '',
     phone: '',
-    role: '',
+    role: 'HR',
   });
+
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(true);
@@ -35,21 +39,29 @@ const AdminUsers = () => {
   };
 
   const handleShowModal = (user = null) => {
+    setError('');
+    setSuccess('');
+
     if (user) {
       setEditingUser(user);
       setFormData({
-        fullName: user.fullName,
-        phone: user.phone,
-        role: user.role,
+        fullName: user.fullName || '',
+        email: user.email || '',
+        password: '',
+        phone: user.phone || '',
+        role: user.role || 'HR',
       });
     } else {
       setEditingUser(null);
       setFormData({
         fullName: '',
+        email: '',
+        password: '',
         phone: '',
-        role: '',
+        role: 'HR',
       });
     }
+
     setShowModal(true);
   };
 
@@ -57,11 +69,13 @@ const AdminUsers = () => {
     setShowModal(false);
     setEditingUser(null);
     setError('');
-    setSuccess('');
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({ 
+      ...formData, 
+      [e.target.name]: e.target.value 
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -71,16 +85,33 @@ const AdminUsers = () => {
     setSubmitting(true);
 
     try {
-      const response = await userService.updateUser(editingUser.userId, formData);
+      let response;
+
+      if (editingUser) {
+        response = await userService.updateUser(editingUser.userId, {
+          fullName: formData.fullName,
+          phone: formData.phone,
+          role: formData.role,
+        });
+      } else {
+        response = await userService.createUser({
+          fullName: formData.fullName,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          role: formData.role,
+        });
+      }
+
       if (response.success) {
-        setSuccess('User updated successfully!');
-        loadUsers();
+        setSuccess(editingUser ? 'User updated successfully!' : 'User created successfully!');
+        await loadUsers();
         handleCloseModal();
       } else {
-        setError(response.message || 'Failed to update user');
+        setError(response.message || 'Failed to save user');
       }
     } catch (error) {
-      setError('An error occurred');
+      setError(error.response?.data?.message || 'An error occurred');
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +129,7 @@ const AdminUsers = () => {
         setError(response.message || 'Failed to delete user');
       }
     } catch (error) {
-      setError('An error occurred while deleting user');
+      setError(error.response?.data?.message || 'An error occurred while deleting user');
     }
   };
 
@@ -116,7 +147,14 @@ const AdminUsers = () => {
 
   return (
     <Container className="py-4">
-      <h2 className="mb-4">Manage Users</h2>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2 className="mb-0">Manage Users</h2>
+
+        <Button variant="success" onClick={() => handleShowModal()}>
+          Add HR / Interviewer
+        </Button>
+      </div>
+
       {error && <Alert variant="danger">{error}</Alert>}
       {success && <Alert variant="success">{success}</Alert>}
 
@@ -133,6 +171,7 @@ const AdminUsers = () => {
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody>
             {users.map((user) => (
               <tr key={user.userId}>
@@ -142,10 +181,19 @@ const AdminUsers = () => {
                 <td>{getRoleBadge(user.role)}</td>
                 <td>
                   <div className="d-flex gap-2">
-                    <Button size="sm" variant="primary" onClick={() => handleShowModal(user)}>
+                    <Button 
+                      size="sm" 
+                      variant="primary" 
+                      onClick={() => handleShowModal(user)}
+                    >
                       Edit
                     </Button>
-                    <Button size="sm" variant="danger" onClick={() => handleDelete(user.userId)}>
+
+                    <Button 
+                      size="sm" 
+                      variant="danger" 
+                      onClick={() => handleDelete(user.userId)}
+                    >
                       Delete
                     </Button>
                   </div>
@@ -158,8 +206,11 @@ const AdminUsers = () => {
 
       <Modal show={showModal} onHide={handleCloseModal}>
         <Modal.Header closeButton>
-          <Modal.Title>Edit User</Modal.Title>
+          <Modal.Title>
+            {editingUser ? 'Edit User' : 'Add HR / Interviewer'}
+          </Modal.Title>
         </Modal.Header>
+
         <Modal.Body>
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3">
@@ -172,21 +223,81 @@ const AdminUsers = () => {
                 required
               />
             </Form.Group>
+
+            {!editingUser && (
+              <>
+                <Form.Group className="mb-3">
+                  <Form.Label>Email</Form.Label>
+                  <Form.Control
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Password</Form.Label>
+                  <Form.Control
+                    type="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
+                    minLength={8}
+                  />
+                </Form.Group>
+              </>
+            )}
+
             <Form.Group className="mb-3">
               <Form.Label>Phone</Form.Label>
-              <Form.Control type="text" name="phone" value={formData.phone} onChange={handleChange} />
+              <Form.Control
+                type="text"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+              />
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Role</Form.Label>
-              <Form.Select name="role" value={formData.role} onChange={handleChange} required>
-                <option value="ADMIN">Admin</option>
-                <option value="HR">HR</option>
-                <option value="INTERVIEWER">Interviewer</option>
-                <option value="CANDIDATE">Candidate</option>
+              <Form.Select 
+                name="role" 
+                value={formData.role} 
+                onChange={handleChange} 
+                required
+              >
+                {!editingUser ? (
+                  <>
+                    <option value="HR">HR</option>
+                    <option value="INTERVIEWER">Interviewer</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="ADMIN">Admin</option>
+                    <option value="HR">HR</option>
+                    <option value="INTERVIEWER">Interviewer</option>
+                    <option value="CANDIDATE">Candidate</option>
+                  </>
+                )}
               </Form.Select>
             </Form.Group>
-            <Button variant="primary" type="submit" className="w-100" disabled={submitting}>
-              {submitting ? 'Updating...' : 'Update User'}
+
+            <Button 
+              variant="primary" 
+              type="submit" 
+              className="w-100" 
+              disabled={submitting}
+            >
+              {submitting
+                ? editingUser
+                  ? 'Updating...'
+                  : 'Creating...'
+                : editingUser
+                  ? 'Update User'
+                  : 'Create User'}
             </Button>
           </Form>
         </Modal.Body>

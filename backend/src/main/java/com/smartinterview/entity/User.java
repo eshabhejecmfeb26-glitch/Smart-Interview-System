@@ -20,7 +20,12 @@ import java.util.Collections;
 @AllArgsConstructor
 public class User extends BaseEntity implements UserDetails {
 
-    @Id
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
     private Integer userId;
